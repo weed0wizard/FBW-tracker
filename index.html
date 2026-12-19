@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FBW Tracker">
+  <title>FBW Tracker — Twój Plan A/B/C</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181c24;
+      --card-2: #202531;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --border: #2a3140;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.5px; }
+    .brand span { color: var(--accent); }
+    .timer-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); color: #062118; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .part-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      background: rgba(59, 130, 246, 0.14);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .ex-title { font-size: 15px; font-weight: 700; margin: 0 0 4px 0; }
+    .ex-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .sets-table { width: 100%; border-collapse: collapse; }
+    .sets-table th {
+      text-align: left;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 4px 4px 6px 4px;
+    }
+    .sets-table td { padding: 4px; vertical-align: middle; }
+    .set-num { font-weight: 700; color: var(--muted); font-size: 13px; width: 32px; }
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+    input[type="number"]:focus { outline: none; border-color: var(--accent); }
+    .check-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .check-btn.done {
+      background: var(--green);
+      color: #062118;
+      border-color: var(--green);
+      font-weight: 900;
+    }
+    .rest-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-2);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.4);
+    }
+    .rest-bar.hidden { display: none; }
+    .rest-time { font-size: 20px; font-weight: 800; color: var(--orange); font-variant-numeric: tabular-nums; }
+    .history-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .small { font-size: 12px; color: var(--muted); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">FBW<span>Tracker</span></div>
+    <div class="timer-pill" id="workoutTimerPill">⏱ <span id="workoutTimer">00:00</span></div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="selectPlan('A')">Zestaw A</button>
+      <button class="tab-btn" onclick="selectPlan('B')">Zestaw B</button>
+      <button class="tab-btn" onclick="selectPlan('C')">Zestaw C</button>
+    </div>
+
+    <div class="controls-row">
+      <button class="btn btn-primary" id="startWorkoutBtn" onclick="toggleWorkout()">▶ Start treningu</button>
+      <button class="btn btn-green" onclick="finishWorkout()">💾 Zapisz trening</button>
+      <button class="btn btn-secondary" onclick="openHistory()">📊 Historia</button>
+      <button class="btn btn-secondary" onclick="exportData()">⬇ Eksport</button>
+    </div>
+
+    <div id="planContainer"></div>
+  </div>
+
+  <div class="rest-bar hidden" id="restBar">
+    <div>
+      <div class="small">Przerwa między seriami</div>
+      <div class="rest-time" id="restTime">01:30</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-secondary" onclick="addRest(15)">+15 s</button>
+      <button class="btn btn-danger" onclick="stopRest()">Pomiń</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="historyModal" onclick="if(event.target===this) closeHistory()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">Historia treningów</h3>
+        <button class="btn btn-secondary" onclick="closeHistory()">Zamknij</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const PLANS = {
+      A: [
+        { part: "Klatka", name: "Wyciskanie sztangi na ławce płaskiej", sets: 3, reps: "8–10", rest: 90, note: "Gryf prosty, pełna kontrola ruchu." },
+        { part: "Klatka", name: "Rozpiętki z hantlami na ławce płaskiej", sets: 3, reps: "12–15", rest: 60, note: "Lekko ugięte łokcie, mocne rozciągnięcie w dole." },
+        { part: "Plecy", name: "Wiosłowanie sztangą w opadzie (nachwyt)", sets: 3, reps: "8–12", rest: 90, note: "Proste plecy, przyciągaj gryf do dołu brzucha." },
+        { part: "Plecy", name: "Wiosłowanie hantlem w oparciu o ławkę", sets: 3, reps: "10–12 / rękę", rest: 60, note: "Pełny zakres ruchu i spięcie najszerszego grzbietu." },
+        { part: "Barki", name: "Wyciskanie sztangi stojąc (OHP)", sets: 3, reps: "8–10", rest: 90, note: "Napięty brzuch i pośladki, nie odchylaj się." },
+        { part: "Barki", name: "Wznosy hantli bokiem stojąc", sets: 3, reps: "12–15", rest: 60, note: "Mały ciężar, skup się na bocznym aktonie barku." },
+        { part: "Biceps", name: "Uginanie ramion z gryfem łamanym", sets: 3, reps: "10–12", rest: 60, note: "Łokcie przy tułowiu, bez bujania ciałem." },
+        { part: "Biceps", name: "Uginanie hantli z supinacją", sets: 3, reps: "10–12", rest: 60, note: "W połowie ruchu obracaj mały palec na zewnątrz." },
+        { part: "Triceps", name: "Wyciskanie francuskie gryfem łamanym leżąc", sets: 3, reps: "10–12", rest: 60, note: "Opuszczaj gryf w stronę czoła lub lekko za głowę." },
+        { part: "Triceps", name: "Prostowanie ramion w opadzie (kickback)", sets: 3, reps: "12–15", rest: 60, note: "Łokieć zablokowany wysoko, pełne dopięcie." },
+        { part: "Nogi", name: "Przysiad ze sztangą na plecach", sets: 3, reps: "8–12", rest: 120, note: "Ze stojaków, powolne schodzenie (3 s w dół)." },
+        { part: "Nogi", name: "Martwy ciąg rumuński (RDL) ze sztangą", sets: 3, reps: "10–12", rest: 90, note: "Praca w biodrach, rozciągnięcie dwugłowych." }
+      ],
+      B: [
+        { part: "Klatka", name: "Wyciskanie hantli na ławce (skos/płaska)", sets: 3, reps: "10–12", rest: 90, note: "Większy zakres ruchu niż przy sztandze." },
+        { part: "Klatka", name: "Rozpiętki z hantlami (skos lub pauza 2 s)", sets: 3, reps: "12–15", rest: 60, note: "Na płaskiej trzymaj dłuższą pauzę w rozciągnięciu." },
+        { part: "Plecy", name: "Wiosłowanie sztangą podchwytem (Yates)", sets: 3, reps: "10–12", rest: 90, note: "Mniejszy pochyl tułowia, mocna praca dołu pleców." },
+        { part: "Plecy", name: "Wiosłowanie dwoma hantlami w opadzie", sets: 3, reps: "10–12", rest: 60, note: "Możesz też oprzeć klatkę o ławkę (jeśli ma skos)." },
+        { part: "Barki", name: "Wyciskanie hantli siedząc", sets: 3, reps: "10–12", rest: 90, note: "Neutralny lub klasyczny chwyt." },
+        { part: "Barki", name: "Odwrotne rozpiętki z hantlami w opadzie", sets: 3, reps: "12–15", rest: 60, note: "Praca na tylny akton barków." },
+        { part: "Biceps", name: "Uginanie hantli chwytem młotkowym", sets: 3, reps: "10–12", rest: 60, note: "Kciuki do góry (buduje grubość ramienia)." },
+        { part: "Biceps", name: "Uginanie ramion z gryfem prostym podchwytem", sets: 3, reps: "10–12", rest: 60, note: "Klasyk pod siłę i masę bicepsa." },
+        { part: "Triceps", name: "Wyciskanie sztangi wąskim chwytem leżąc", sets: 3, reps: "8–12", rest: 90, note: "Dłonie na szerokość barków, łokcie przy ciele." },
+        { part: "Triceps", name: "Wyprosty hantla oburącz zza głowy siedząc", sets: 3, reps: "10–12", rest: 60, note: "Mocne rozciągnięcie głowy długiej tricepsa." },
+        { part: "Nogi", name: "Przysiady bułgarskie z hantlami", sets: 3, reps: "8–10 / nogę", rest: 90, note: "Tylna stopa na ławce. Świetnie obchodzi limit 60 kg." },
+        { part: "Nogi", name: "Wykroki chodzone / w miejscu z hantlami", sets: 3, reps: "10–12 / nogę", rest: 90, note: "Krok wystarczająco długi dla pośladka i czwórki." }
+      ],
+      C: [
+        { part: "Klatka", name: "Wyciskanie hantli chwytem neutralnym", sets: 3, reps: "10–12", rest: 90, note: "Dłonie do siebie, bezpieczniejsze dla barków." },
+        { part: "Klatka", name: "Wyciskanie sztangi na skosie (lub pauza 2 s)", sets: 3, reps: "8–10", rest: 90, note: "Na płaskiej trzymaj sztangę 2 s nad klatką." },
+        { part: "Plecy", name: "Wiosłowanie końcem sztangi (landmine)", sets: 3, reps: "10–12", rest: 90, note: "Gryf w kąt pokoju (lub Pendlay row)." },
+        { part: "Plecy", name: "Szrugsy ze sztangą lub hantlami", sets: 3, reps: "12–15", rest: 60, note: "Pauza 1 s w górnym punkcie ruchu." },
+        { part: "Barki", name: "Arnoldki (wyciskanie hantli z obrotem)", sets: 3, reps: "10–12", rest: 90, note: "Angażuje wszystkie trzy aktony barków." },
+        { part: "Barki", name: "Podciąganie sztangi wzdłuż tułowia (łamany)", sets: 3, reps: "10–12", rest: 60, note: "Szeroki chwyt, bezpieczny dla stawów." },
+        { part: "Biceps", name: "Uginanie z gryfem łamanym wąskim chwytem", sets: 3, reps: "10–12", rest: 60, note: "Mocniej atakuje głowę długą (szczyt bicepsa)." },
+        { part: "Biceps", name: "Uginanie hantla w oparciu o kolano", sets: 3, reps: "10–12 / rękę", rest: 60, note: "Czysta izolacja bez oszukiwania." },
+        { part: "Triceps", name: "Wyciskanie francuskie hantlami leżąc", sets: 3, reps: "10–12", rest: 60, note: "Chwyt neutralny, wyrównuje dysproporcje." },
+        { part: "Triceps", name: "Pompki w podporze tyłem (dipy na ławce)", sets: 3, reps: "12–15", rest: 60, note: "Możesz położyć talerz 5–10 kg na uda." },
+        { part: "Nogi", name: "Przysiad ze sztangą z przodu (Front Squat)", sets: 3, reps: "8–10", rest: 120, note: "Gryf na przednich barkach – mocno pali czwórki." },
+        { part: "Nogi", name: "RDL jednonóż z hantlami (lub klasyczny)", sets: 3, reps: "10–12 / nogę", rest: 60, note: "Świetne na równowagę i dwugłowe." }
+      ]
+    };
+
+    let currentPlan = 'A';
+    let workoutInterval = null;
+    let workoutSeconds = 0;
+    let restInterval = null;
+    let restSeconds = 0;
+    let draftState = JSON.parse(localStorage.getItem('fbw_draft') || '{}');
+
+    function saveDraft() {
+      localStorage.setItem('fbw_draft', JSON.stringify(draftState));
+    }
+
+    function selectPlan(plan) {
+      currentPlan = plan;
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', ['A','B','C'][i] === plan);
+      });
+      renderPlan();
+    }
+
+    function getDraftKey(plan, exIdx, setIdx) {
+      return `${plan}_${exIdx}_${setIdx}`;
+    }
+
+    function renderPlan() {
+      const container = document.getElementById('planContainer');
+      const exercises = PLANS[currentPlan];
+      container.innerHTML = exercises.map((ex, exIdx) => {
+        let rows = '';
+        for (let s = 0; s < ex.sets; s++) {
+          const key = getDraftKey(currentPlan, exIdx, s);
+          const d = draftState[key] || { kg: '', reps: '', done: false };
+          rows += `
+            <tr>
+              <td class="set-num">${s + 1}</td>
+              <td><input type="number" step="0.5" placeholder="kg" value="${d.kg}" oninput="updateSet(${exIdx},${s},'kg',this.value)"></td>
+              <td><input type="number" placeholder="powt." value="${d.reps}" oninput="updateSet(${exIdx},${s},'reps',this.value)"></td>
+              <td style="width:42px; text-align:right;">
+                <button class="check-btn ${d.done ? 'done' : ''}" onclick="toggleDone(${exIdx},${s},${ex.rest})">✓</button>
+              </td>
+            </tr>`;
+        }
+        return `
+          <div class="card">
+            <span class="part-badge">${ex.part}</span>
+            <h3 class="ex-title">${ex.name}</h3>
+            <div class="ex-meta">${ex.sets} × ${ex.reps} • Przerwa: ${ex.rest} s — ${ex.note}</div>
+            <table class="sets-table">
+              <thead><tr><th>Seria</th><th>Ciężar (kg)</th><th>Powtórzenia</th><th></th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      }).join('');
+    }
+
+    function updateSet(exIdx, setIdx, field, val) {
+      const key = getDraftKey(currentPlan, exIdx, setIdx);
+      if (!draftState[key]) draftState[key] = { kg: '', reps: '', done: false };
+      draftState[key][field] = val;
+      saveDraft();
+    }
+
+    function toggleDone(exIdx, setIdx, restSec) {
+      const key = getDraftKey(currentPlan, exIdx, setIdx);
+      if (!draftState[key]) draftState[key] = { kg: '', reps: '', done: false };
+      draftState[key].done = !draftState[key].done;
+      saveDraft();
+      renderPlan();
+      if (draftState[key].done) {
+        startRest(restSec);
+        if (navigator.vibrate) navigator.vibrate(80);
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleWorkout() {
+      const btn = document.getElementById('startWorkoutBtn');
+      if (workoutInterval) {
+        clearInterval(workoutInterval);
+        workoutInterval = null;
+        btn.textContent = '▶ Wznów trening';
+      } else {
+        workoutInterval = setInterval(() => {
+          workoutSeconds++;
+          document.getElementById('workoutTimer').textContent = formatTime(workoutSeconds);
+        }, 1000);
+        btn.textContent = '⏸ Pauza';
+      }
+    }
+
+    function startRest(sec) {
+      clearInterval(restInterval);
+      restSeconds = sec;
+      document.getElementById('restBar').classList.remove('hidden');
+      document.getElementById('restTime').textContent = formatTime(restSeconds);
+      restInterval = setInterval(() => {
+        restSeconds--;
+        if (restSeconds <= 0) {
+          stopRest();
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        } else {
+          document.getElementById('restTime').textContent = formatTime(restSeconds);
+        }
+      }, 1000);
+    }
+
+    function addRest(s) {
+      restSeconds += s;
+      document.getElementById('restTime').textContent = formatTime(restSeconds);
+    }
+
+    function stopRest() {
+      clearInterval(restInterval);
+      document.getElementById('restBar').classList.add('hidden');
+    }
+
+    function finishWorkout() {
+      const exercises = PLANS[currentPlan];
+      const records = [];
+      exercises.forEach((ex, exIdx) => {
+        const sets = [];
+        for (let s = 0; s < ex.sets; s++) {
+          const d = draftState[getDraftKey(currentPlan, exIdx, s)];
+          if (d && (d.kg || d.reps || d.done)) {
+            sets.push({ kg: d.kg || '-', reps: d.reps || '-', done: !!d.done });
+          }
+        }
+        if (sets.length) records.push({ name: ex.name, sets });
+      });
+      if (!records.length) {
+        alert('Zaznacz lub wpisz przynajmniej jedną serię przed zapisaniem treningu.');
+        return;
+      }
+      const history = JSON.parse(localStorage.getItem('fbw_history') || '[]');
+      history.unshift({
+        date: new Date().toLocaleString('pl-PL'),
+        plan: currentPlan,
+        duration: formatTime(workoutSeconds),
+        records
+      });
+      localStorage.setItem('fbw_history', JSON.stringify(history));
+      alert(`Trening (Zestaw ${currentPlan}) zapisany w historii!`);
+      // Reset checkmarks for next time, keep weights as hint
+      exercises.forEach((ex, exIdx) => {
+        for (let s = 0; s < ex.sets; s++) {
+          const key = getDraftKey(currentPlan, exIdx, s);
+          if (draftState[key]) draftState[key].done = false;
+        }
+      });
+      saveDraft();
+      workoutSeconds = 0;
+      document.getElementById('workoutTimer').textContent = '00:00';
+      if (workoutInterval) toggleWorkout();
+      document.getElementById('startWorkoutBtn').textContent = '▶ Start treningu';
+      renderPlan();
+    }
+
+    function openHistory() {
+      const history = JSON.parse(localStorage.getItem('fbw_history') || '[]');
+      const list = document.getElementById('historyList');
+      if (!history.length) {
+        list.innerHTML = '<div class="small">Brak zapisanych treningów.</div>';
+      } else {
+        list.innerHTML = history.map(h => `
+          <div class="history-item">
+            <div style="font-weight:700;">Zestaw ${h.plan} — ${h.date}</div>
+            <div class="small">Czas: ${h.duration} • Ćwiczeń: ${h.records.length}</div>
+          </div>`).join('');
+      }
+      document.getElementById('historyModal').classList.add('open');
+    }
+
+    function closeHistory() {
+      document.getElementById('historyModal').classList.remove('open');
+    }
+
+    function exportData() {
+      const data = {
+        history: JSON.parse(localStorage.getItem('fbw_history') || '[]'),
+        draft: draftState
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fbw_tracker_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderPlan();
+  </script>
+</body>
+</html>
